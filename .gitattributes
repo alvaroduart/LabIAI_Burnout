@@ -1,0 +1,6 @@
+# Força que arquivos de texto sempre sejam normalizados para LF no repositório
+* text=auto
+
+# Garante que notebooks e CSVs mantenham integridade
+*.ipynb text
+*.csv text

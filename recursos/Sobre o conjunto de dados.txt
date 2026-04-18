@@ -1,0 +1,53 @@
+Sobre o conjunto de dados
+Conjunto de dados sobre saúde mental e burnout em estudantes
+Visão geral
+O Conjunto de Dados sobre Saúde Mental e Burnout Estudantil é um conjunto de dados sintéticos em larga escala, projetado para modelar a complexa interação entre pressão acadêmica, hábitos de vida e bem-estar psicológico entre estudantes.
+
+Com 1.000.000 de registros e 20 características , este conjunto de dados captura relações realistas entre variáveis ​​como estresse, ansiedade, padrões de sono, desempenho acadêmico e fatores sociais. Ele foi desenvolvido especificamente para profissionais de aprendizado de máquina, pesquisadores e cientistas de dados interessados ​​em análises de saúde mental, modelagem preditiva e insights comportamentais.
+
+Motivação
+A saúde mental dos estudantes tornou-se uma preocupação global crítica, com níveis crescentes de estresse, ansiedade e esgotamento profissional impactando o sucesso acadêmico e o bem-estar geral. No entanto, os conjuntos de dados do mundo real nessa área são frequentemente limitados devido a restrições de privacidade.
+
+Este conjunto de dados visa preencher essa lacuna, fornecendo uma alternativa sintética de alta qualidade que preserva relações estatísticas realistas sem comprometer a privacidade.
+
+Características do conjunto de dados
+Linhas: 1.000.000
+Características: 20
+Tipo: Sintético, mas estatisticamente realista
+Formato: CSV
+Tipos de tarefas: Regressão, Classificação, Previsão de múltiplas saídas
+Descrição das funcionalidades
+Dados demográficos
+idade – Idade do aluno (17–29)
+Gênero – Masculino, Feminino, Outro
+ano_acadêmico – Ano de estudo (1–4)
+Fatores Acadêmicos
+horas_de_estudo_por_dia – Duração diária do estudo
+pressão_do_exame – Estresse percebido relacionado ao exame (1–10)
+desempenho_acadêmico – Pontuação de desempenho (0–100)
+Indicadores de Saúde Mental
+stress_level – Nível geral de estresse (0–10)
+anxiety_score – Intensidade da ansiedade (0–10)
+depression_score – Nível de depressão (0–10)
+Fatores de estilo de vida
+horas_de_sono – Duração média do sono
+atividade_física – Horas de atividade física por semana
+apoio_social – Nível de apoio emocional/social (0–10)
+Fatores Comportamentais
+screen_time – Tempo de uso diário da tela (horas)
+internet_usage – Uso total da internet (horas)
+Fatores Ambientais
+estresse_financeiro – Pressão financeira (0–10)
+expectativa_familiar – Expectativas familiares (0–10)
+Métricas Derivadas
+burnout_score – Índice composto de burnout (0–10)
+Índice de saúde mental – Pontuação geral de bem-estar mental (0–10, quanto maior, melhor)
+risk_level – Categoria de burnout (Baixo, Médio, Alto)
+dropout_risk – Probabilidade prevista de abandono acadêmico (0–10)
+Relações de dados (Principais insights)
+Este conjunto de dados foi projetado com correlações realistas , incluindo:
+
+Horas de sono reduzidas → Aumento do nível de estresse e da pontuação de burnout
+Maior apoio social → Menor pontuação de depressão
+Aumento das horas de estudo → Melhor desempenho acadêmico , mas maior pressão nos exames
+Maior estresse financeiro e expectativas familiares → Pontuação de ansiedade e nível de estresse elevados

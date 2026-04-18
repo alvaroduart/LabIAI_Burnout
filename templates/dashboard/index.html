@@ -1,0 +1,596 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Fuzzy - Análise de Burnout</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link rel="stylesheet" href="{% static 'dashboard/css/style.css' %}">
+</head>
+<body class="text-slate-800 antialiased h-screen flex overflow-hidden">
+
+    <aside id="desktop-sidebar" class="w-64 bg-white border-r border-slate-200 flex-col hidden md:flex z-20 shadow-sm transition-all duration-300 relative">
+        
+        <button onclick="toggleSidebar()" id="sidebar-toggle" class="absolute -right-3 top-5 bg-white border border-slate-200 text-slate-500 hover:text-blue-600 rounded-full p-1 shadow-sm transition-colors z-30">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+
+        <div id="sidebar-header-div" class="h-16 flex items-center justify-between px-6 border-b border-slate-100 transition-all duration-300">
+            <div class="flex items-center overflow-hidden">
+                <i data-lucide="brain-circuit" class="text-blue-600 mr-3 flex-shrink-0" id="logo-icon"></i>
+                <span class="font-bold text-xl text-slate-900 tracking-tight whitespace-nowrap sidebar-text">FuzzyBurnout</span>
+            </div>
+        </div>
+        
+        <nav class="flex-1 py-6 flex flex-col gap-2">
+            <button onclick="navigate('home')" id="nav-home" class="nav-item active flex items-center px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors text-left overflow-hidden">
+                <i data-lucide="home" class="w-5 h-5 mr-3 flex-shrink-0"></i> 
+                <span class="sidebar-text whitespace-nowrap">O Projeto</span>
+            </button>
+            <button onclick="navigate('eda')" id="nav-eda" class="nav-item flex items-center px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors text-left overflow-hidden">
+                <i data-lucide="database" class="w-5 h-5 mr-3 flex-shrink-0"></i> 
+                <span class="sidebar-text whitespace-nowrap">Banco de Dados</span>
+            </button>
+            <button onclick="navigate('fuzzy')" id="nav-fuzzy" class="nav-item flex items-center px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors text-left overflow-hidden">
+                <i data-lucide="line-chart" class="w-5 h-5 mr-3 flex-shrink-0"></i> 
+                <span class="sidebar-text whitespace-nowrap">Gráficos Fuzzy</span>
+            </button>
+            <button onclick="navigate('calc')" id="nav-calc" class="nav-item flex items-center px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors text-left overflow-hidden">
+                <i data-lucide="calculator" class="w-5 h-5 mr-3 flex-shrink-0"></i> 
+                <span class="sidebar-text whitespace-nowrap">Simulador Fuzzy</span>
+            </button>
+        </nav>
+        
+        <div class="p-6 border-t border-slate-100" id="sidebar-info-box">
+            <div class="bg-blue-50 text-blue-800 text-xs p-4 rounded-xl border border-blue-100">
+                <p class="font-semibold mb-1">Lab. IA I</p>
+                <p class="text-blue-600/80 text-xs leading-tight">Álvaro Mendes<br>Daniel Melo<br>Miguel Ferrari</p>
+            </div>
+        </div>
+    </aside>
+
+    <div class="md:hidden fixed top-0 w-full bg-white h-16 border-b border-slate-200 flex items-center justify-between px-4 z-30 shadow-sm">
+        <div class="flex items-center">
+            <i data-lucide="brain-circuit" class="text-blue-600 mr-2"></i>
+            <span class="font-bold text-lg text-slate-900">FuzzyBurnout</span>
+        </div>
+        <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-slate-600">
+            <i data-lucide="menu"></i>
+        </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden fixed inset-0 bg-white z-20 pt-16">
+        <nav class="flex flex-col p-4 gap-2">
+            <button onclick="navigate('home'); document.getElementById('mobile-menu').classList.add('hidden')" class="flex items-center p-4 bg-slate-50 rounded-lg text-slate-700 font-medium"><i data-lucide="home" class="mr-3"></i> O Projeto</button>
+            <button onclick="navigate('eda'); document.getElementById('mobile-menu').classList.add('hidden')" class="flex items-center p-4 bg-slate-50 rounded-lg text-slate-700 font-medium"><i data-lucide="database" class="mr-3"></i> Banco de Dados</button>
+            <button onclick="navigate('fuzzy'); document.getElementById('mobile-menu').classList.add('hidden')" class="flex items-center p-4 bg-slate-50 rounded-lg text-slate-700 font-medium"><i data-lucide="line-chart" class="mr-3"></i> Gráficos Fuzzy</button>
+            <button onclick="navigate('calc'); document.getElementById('mobile-menu').classList.add('hidden')" class="flex items-center p-4 bg-blue-50 text-blue-700 rounded-lg font-medium"><i data-lucide="calculator" class="mr-3"></i> Simulador Fuzzy</button>
+        </nav>
+    </div>
+
+    <main class="flex-1 overflow-y-auto h-full w-full pt-16 md:pt-0 scroll-smooth">
+        
+        <section id="view-home" class="page-view active max-w-6xl mx-auto p-6 md:p-12">
+            <div class="mb-16 pb-10 border-b border-slate-200">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-4 border border-blue-100">
+                    <i data-lucide="cpu" class="w-4 h-4"></i> Laboratório de IA I
+                </span>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 mt-2 mb-6 leading-tight">
+                    Avaliação de Burnout Estudantil com <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Lógica Fuzzy</span>
+                </h1>
+                <p class="text-lg md:text-xl text-slate-600 max-w-4xl leading-relaxed">
+                    Uma abordagem neuro-simbólica para modelar a incerteza psicológica. Transformamos a subjetividade do esgotamento mental num sistema de inferência matemático, transparente e acionável para instituições educacionais.
+                </p>
+            </div>
+
+            <div class="mb-16">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-red-100 text-red-600 rounded-xl flex items-center justify-center mr-4">
+                        <i data-lucide="flame" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-slate-900">O Fenômeno do Burnout Acadêmico</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <p class="text-slate-600 mb-4 leading-relaxed text-lg">
+                            Reconhecido pela OMS como um fenômeno ocupacional, o <strong>Burnout</strong> adaptou-se silenciosamente ao ambiente educacional. Os estudantes enfrentam uma epidemia de esgotamento gerada pela pressão constante por desempenho, incertezas profissionais e sobrecarga digital.
+                        </p>
+                        <p class="text-slate-600 leading-relaxed text-lg mb-6">
+                            A literatura psicológica categoriza o burnout através de três dimensões fundamentais, que frequentemente operam em efeito cascata:
+                        </p>
+                        <ul class="space-y-5">
+                            <li class="flex items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <i data-lucide="battery-warning" class="w-6 h-6 text-red-500 mr-4 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-900 text-lg">1. Exaustão Emocional</strong>
+                                    <p class="text-slate-600 text-sm mt-1">A drenagem profunda de recursos físicos e mentais. O sentimento de não ter mais energia para dedicar a nenhuma atividade académica.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <i data-lucide="user-x" class="w-6 h-6 text-amber-500 mr-4 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-900 text-lg">2. Despersonalização (Cinismo)</strong>
+                                    <p class="text-slate-600 text-sm mt-1">Como mecanismo de defesa mental, o aluno cria um distanciamento afetivo, desenvolvendo atitudes negativas e cínicas em relação aos estudos e colegas.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <i data-lucide="trending-down" class="w-6 h-6 text-blue-500 mr-4 mt-0.5 flex-shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-900 text-lg">3. Baixa Realização Pessoal</strong>
+                                    <p class="text-slate-600 text-sm mt-1">Autoavaliação negativa, sensação crónica de incompetência e perda de sentido nas conquistas académicas, frequentemente culminando na <strong>evasão (dropout)</strong>.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 h-full flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-grid-slate-200/50 [mask-image:linear-gradient(0deg,transparent,black)]"></div>
+                        <div class="relative z-10 space-y-6 w-full max-w-sm">
+                            <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-red-500 transform -rotate-1 hover:rotate-0 transition duration-300">
+                                <div class="text-xs text-slate-500 mb-1 uppercase font-bold tracking-wider">Fator Desencadeante</div>
+                                <div class="font-semibold text-slate-800">Estresse Crônico & Pressão</div>
+                            </div>
+                            <div class="flex justify-center"><i data-lucide="arrow-down" class="text-slate-400"></i></div>
+                            <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-amber-500 transform rotate-1 hover:rotate-0 transition duration-300">
+                                <div class="text-xs text-slate-500 mb-1 uppercase font-bold tracking-wider">Impacto na Saúde Mental</div>
+                                <div class="font-semibold text-slate-800">Ansiedade & Distúrbios do Sono</div>
+                            </div>
+                            <div class="flex justify-center"><i data-lucide="arrow-down" class="text-slate-400"></i></div>
+                            <div class="bg-slate-900 p-4 rounded-lg shadow-xl border-l-4 border-red-600 transform scale-105">
+                                <div class="text-xs text-slate-400 mb-1 uppercase font-bold tracking-wider">Resultado Sistémico</div>
+                                <div class="font-bold text-white text-lg">Burnout & Dropout (Evasão)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-900 rounded-3xl overflow-hidden shadow-2xl mb-16 relative">
+                <div class="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-blue-500/20 blur-3xl mix-blend-screen"></div>
+                <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl mix-blend-screen"></div>
+                
+                <div class="relative z-10 p-8 md:p-12 lg:p-16 text-white">
+                    <div class="flex items-center mb-6">
+                        <i data-lucide="lightbulb" class="w-8 h-8 text-amber-400 mr-4"></i>
+                        <h2 class="text-3xl font-bold">Por que usar Lógica Fuzzy?</h2>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                        <div>
+                            <p class="text-slate-300 text-lg leading-relaxed mb-6">
+                                A psicologia humana lida com a <strong>ambiguidade</strong>. Os sentimentos não são binários. Um aluno não está "100% estressado" hoje e "0% estressado" amanhã. Ele transita entre graus de esgotamento. 
+                            </p>
+                            <p class="text-slate-300 text-lg leading-relaxed mb-6">
+                                A Lógica Booleana (tradicional) força os dados a pertencerem a uma categoria absoluta (0 ou 1, Falso ou Verdadeiro). A <strong class="text-blue-300">Lógica Fuzzy (Teoria dos Conjuntos Nebulosos)</strong>, proposta por Lotfi Zadeh, permite que uma variável pertença a múltiplos conjuntos simultaneamente com diferentes graus de pertinência (μ).
+                            </p>
+                            <div class="bg-white/10 backdrop-blur-md rounded-xl p-5 border border-white/20">
+                                <h4 class="font-bold text-amber-300 mb-2 flex items-center">
+                                    <i data-lucide="eye" class="w-5 h-5 mr-2"></i> Explanação
+                                </h4>
+                                <p class="text-sm text-slate-200">
+                                    Diferente de Redes Neuronais (Machine Learning clássico), que atuam como "caixas-pretas" difíceis de auditar, os Sistemas de Inferência Fuzzy são construídos sobre regras baseadas em linguagem natural (ex: <i>SE Estresse é Alto E Sono é Ruim ENTÃO Burnout é Alto</i>). Isto torna a decisão do algoritmo 100% transparente para psicólogos e pedagogos.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="bg-slate-950/50 rounded-xl p-6 border border-slate-700">
+                                <h4 class="text-red-400 font-bold mb-4 text-sm uppercase tracking-wider flex items-center">
+                                    <i data-lucide="x-circle" class="w-4 h-4 mr-2"></i> Lógica Clássica (Booleana)
+                                </h4>
+                                <div class="flex items-center h-8 w-full">
+                                    <div class="w-1/2 h-full bg-emerald-500/80 rounded-l flex items-center justify-center text-xs font-bold">Sem Estresse (0)</div>
+                                    <div class="w-0.5 h-12 bg-white -mt-2 z-10"></div>
+                                    <div class="w-1/2 h-full bg-red-500/80 rounded-r flex items-center justify-center text-xs font-bold">Estressado (1)</div>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-3 text-center">Transição abrupta. Irreal para o comportamento humano.</p>
+                            </div>
+                            
+                            <div class="bg-slate-950/50 rounded-xl p-6 border border-slate-700">
+                                <h4 class="text-blue-400 font-bold mb-4 text-sm uppercase tracking-wider flex items-center">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 mr-2"></i> Lógica Fuzzy (Nebulosa)
+                                </h4>
+                                <div class="relative h-8 w-full rounded overflow-hidden flex">
+                                    <div class="w-1/3 h-full bg-emerald-500/80 flex items-center justify-center text-xs font-bold">Baixo</div>
+                                    <div class="absolute left-[20%] w-[25%] h-full bg-gradient-to-r from-emerald-500/80 to-amber-500/80 mix-blend-screen"></div>
+                                    <div class="w-1/3 h-full bg-amber-500/80 flex items-center justify-center text-xs font-bold">Médio</div>
+                                    <div class="absolute right-[20%] w-[25%] h-full bg-gradient-to-r from-amber-500/80 to-red-500/80 mix-blend-screen"></div>
+                                    <div class="w-1/3 h-full bg-red-500/80 flex items-center justify-center text-xs font-bold">Alto</div>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-3 text-center">Transição suave. Ex: Um aluno pode ter 30% de estresse "Baixo" e 70% "Médio" simultaneamente.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4">Arquitetura de Inferência (Mamdani)</h2>
+                    <p class="text-slate-600 max-w-2xl mx-auto">Neste projeto, implementamos um motor de inferência completo a correr diretamente no seu navegador, seguindo os três passos clássicos de um Sistema Fuzzy.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+                    <div class="hidden md:block absolute top-1/2 left-[15%] right-[15%] h-0.5 border-t-2 border-dashed border-slate-300 -translate-y-1/2 z-0"></div>
+
+                    <div class="bg-white p-8 rounded-2xl shadow-md border border-slate-200 relative z-10 text-center hover:-translate-y-2 transition duration-300">
+                        <div class="w-16 h-16 mx-auto bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-4 text-2xl font-black">1</div>
+                        <h3 class="font-bold text-lg mb-2 text-slate-900">Fuzzificação</h3>
+                        <p class="text-sm text-slate-600">Converte as variáveis brutas do aluno (ex: 6 horas de sono) em variáveis linguísticas (Ruim, Moderado, Bom) usando as Funções de Pertinência (MFs).</p>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-2xl shadow-md border border-blue-500 relative z-10 text-center ring-4 ring-blue-50 hover:-translate-y-2 transition duration-300">
+                        <div class="w-16 h-16 mx-auto bg-blue-600 text-white rounded-full flex items-center justify-center mb-4 text-2xl font-black shadow-lg">2</div>
+                        <h3 class="font-bold text-lg mb-2 text-slate-900">Avaliação das Regras</h3>
+                        <p class="text-sm text-slate-600">Aplica a Base de Conhecimento. Dezenas de regras "SE-ENTÃO" extraídas da correlação de dados (EDA) são processadas, calculando as intersecções lógicas.</p>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-2xl shadow-md border border-slate-200 relative z-10 text-center hover:-translate-y-2 transition duration-300">
+                        <div class="w-16 h-16 mx-auto bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4 text-2xl font-black">3</div>
+                        <h3 class="font-bold text-lg mb-2 text-slate-900">Defuzzificação</h3>
+                        <p class="text-sm text-slate-600">Agrega as áreas ativadas pelos triângulos gráficos e calcula o Centroide (Centro de Gravidade), retornando o <strong>Crisp Value</strong> exato do Risco de Burnout.</p>
+                    </div>
+                </div>
+
+                <div class="mt-12 text-center">
+                    <button onclick="navigate('eda')" class="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-semibold rounded-full text-white bg-blue-600 hover:bg-blue-700 shadow-lg hover:shadow-blue-500/30 transition duration-200">
+                        Conhecer o Banco de Dados (EDA) <i data-lucide="arrow-right" class="ml-2 w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-eda" class="page-view max-w-6xl mx-auto p-6 md:p-12">
+            
+            <div class="mb-10 border-b border-slate-200 pb-8">
+                <span class="text-blue-600 font-semibold tracking-wider text-sm uppercase">Fonte de Dados</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-2 mb-4">Saúde Mental e Burnout Estudantil</h2>
+                <p class="text-slate-600 max-w-3xl leading-relaxed text-lg">
+                    Um conjunto de dados sintético em larga escala projetado para modelar a complexa interação entre pressão académica, hábitos de vida e bem-estar psicológico.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <div class="bg-blue-50/50 p-8 rounded-2xl border border-blue-100">
+                    <h3 class="text-xl font-bold text-blue-900 mb-3 flex items-center">
+                        <i data-lucide="shield-check" class="w-6 h-6 mr-2 text-blue-600"></i> Motivação e Privacidade
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed">
+                        A saúde mental dos estudantes tornou-se uma preocupação global crítica. No entanto, os conjuntos de dados do mundo real nesta área são frequentemente limitados devido a rigorosas <strong>restrições de privacidade</strong>. 
+                        Este conjunto de dados visa preencher essa lacuna, fornecendo uma alternativa sintética de alta qualidade que preserva <strong>relações estatísticas realistas</strong> sem comprometer o anonimato de indivíduos reais.
+                    </p>
+                </div>
+                
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-center">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6 border-b border-slate-100 pb-2">Características do Dataset</h3>
+                    <div class="grid grid-cols-2 gap-y-6 gap-x-4">
+                        <div>
+                            <div class="text-3xl font-black text-slate-800">1.000.000</div>
+                            <div class="text-sm text-slate-500 font-medium">Linhas (Registos)</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-black text-slate-800">20</div>
+                            <div class="text-sm text-slate-500 font-medium">Características (Features)</div>
+                        </div>
+                        <div>
+                            <div class="text-lg font-bold text-slate-800 mt-1">Sintético</div>
+                            <div class="text-sm text-slate-500 font-medium">Mas estatisticamente real</div>
+                        </div>
+                        <div>
+                            <div class="text-lg font-bold text-slate-800 mt-1">CSV</div>
+                            <div class="text-sm text-slate-500 font-medium">Formato do Ficheiro</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-16">
+                <h3 class="text-2xl font-bold text-slate-900 mb-6">Dicionário de Variáveis (As 20 Features)</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center text-blue-600 mb-3"><i data-lucide="book-open" class="w-5 h-5 mr-2"></i><h4 class="font-bold">Fatores Académicos</h4></div>
+                        <ul class="text-sm text-slate-600 space-y-2">
+                            <li><span class="font-semibold text-slate-800">Horas de estudo/dia:</span> Duração diária.</li>
+                            <li><span class="font-semibold text-slate-800">Pressão do exame:</span> Estresse relacionado a provas (1-10).</li>
+                            <li><span class="font-semibold text-slate-800">Desempenho:</span> Pontuação académica (0-100).</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center text-red-500 mb-3"><i data-lucide="brain" class="w-5 h-5 mr-2"></i><h4 class="font-bold">Saúde Mental</h4></div>
+                        <ul class="text-sm text-slate-600 space-y-2">
+                            <li><span class="font-semibold text-slate-800">Stress Level:</span> Nível geral de estresse (0-10).</li>
+                            <li><span class="font-semibold text-slate-800">Anxiety Score:</span> Intensidade da ansiedade (0-10).</li>
+                            <li><span class="font-semibold text-slate-800">Depression Score:</span> Nível de depressão (0-10).</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center text-emerald-500 mb-3"><i data-lucide="heart-pulse" class="w-5 h-5 mr-2"></i><h4 class="font-bold">Estilo de Vida</h4></div>
+                        <ul class="text-sm text-slate-600 space-y-2">
+                            <li><span class="font-semibold text-slate-800">Horas de sono:</span> Duração média.</li>
+                            <li><span class="font-semibold text-slate-800">Atividade física:</span> Horas por semana.</li>
+                            <li><span class="font-semibold text-slate-800">Apoio social:</span> Nível de apoio emocional (0-10).</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center text-amber-500 mb-3"><i data-lucide="globe" class="w-5 h-5 mr-2"></i><h4 class="font-bold">Ambiente e Hábitos</h4></div>
+                        <ul class="text-sm text-slate-600 space-y-2">
+                            <li><span class="font-semibold text-slate-800">Screen time:</span> Uso diário de ecrãs (horas).</li>
+                            <li><span class="font-semibold text-slate-800">Internet usage:</span> Uso total da internet (horas).</li>
+                            <li><span class="font-semibold text-slate-800">Estresse financeiro:</span> Pressão financeira (0-10).</li>
+                            <li><span class="font-semibold text-slate-800">Expectativa familiar:</span> Pressão em casa (0-10).</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-sm md:col-span-2 lg:col-span-2 text-slate-300">
+                        <div class="flex items-center text-purple-400 mb-3"><i data-lucide="target" class="w-5 h-5 mr-2"></i><h4 class="font-bold text-white">Métricas Derivadas (Outputs)</h4></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <ul class="text-sm space-y-2">
+                                <li><span class="font-semibold text-white">Burnout Score:</span> Índice composto de burnout (0-10).</li>
+                                <li><span class="font-semibold text-white">Mental Health Index:</span> Bem-estar mental geral (0-10).</li>
+                            </ul>
+                            <ul class="text-sm space-y-2">
+                                <li><span class="font-semibold text-white">Dropout Risk:</span> Probabilidade de abandono (0-10).</li>
+                                <li><span class="font-semibold text-white">Risk Level:</span> Categoria final (Baixo, Médio, Alto).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-200 pt-12">
+                <div class="text-center mb-10">
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">A Base do Sistema</span>
+                    <h3 class="text-2xl font-bold text-slate-900 mt-4 mb-2">Variáveis Selecionadas para a Lógica Fuzzy</h3>
+                    <p class="text-slate-600 max-w-2xl mx-auto">
+                        Para a construção do nosso modelo matemático, realizámos uma Análise Exploratória (EDA) em cima das 20 características. Extraímos os <strong>8 fatores mais determinantes</strong> (Amplificadores e Protetores) para calcular as 3 saídas de risco.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-2xl border border-red-100 overflow-hidden shadow-sm">
+                        <div class="bg-red-50 p-4 border-b border-red-100 flex items-center">
+                            <i data-lucide="trending-up" class="text-red-600 mr-2"></i>
+                            <h3 class="font-bold text-red-800">Amplificadores de Risco (+)</h3>
+                        </div>
+                        <div class="p-6">
+                            <ul class="space-y-4">
+                                <li class="flex justify-between items-center pb-3 border-b border-slate-100">
+                                    <div><span class="font-semibold text-slate-800 block">Nível de Estresse</span></div>
+                                    <span class="px-3 py-1 bg-red-100 text-red-700 font-mono text-sm rounded-full">r = +0.780</span>
+                                </li>
+                                <li class="flex justify-between items-center pb-3 border-b border-slate-100">
+                                    <div><span class="font-semibold text-slate-800 block">Ansiedade</span></div>
+                                    <span class="px-3 py-1 bg-red-100 text-red-700 font-mono text-sm rounded-full">r = +0.730</span>
+                                </li>
+                                <li class="flex justify-between items-center pb-3 border-b border-slate-100">
+                                    <div><span class="font-semibold text-slate-800 block">Depressão</span></div>
+                                    <span class="px-3 py-1 bg-red-100 text-red-700 font-mono text-sm rounded-full">r = +0.658</span>
+                                </li>
+                                <li class="flex justify-between items-center pb-3 border-b border-slate-100">
+                                    <div><span class="font-semibold text-slate-800 block">Pressão de Provas</span></div>
+                                    <span class="px-3 py-1 bg-orange-100 text-orange-700 font-mono text-sm rounded-full">r = +0.362</span>
+                                </li>
+                                <li class="flex justify-between items-center">
+                                    <div><span class="font-semibold text-slate-800 block">Horas de Estudo</span></div>
+                                    <span class="px-3 py-1 bg-orange-100 text-orange-700 font-mono text-sm rounded-full">r = +0.263</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-emerald-100 overflow-hidden shadow-sm">
+                        <div class="bg-emerald-50 p-4 border-b border-emerald-100 flex items-center">
+                            <i data-lucide="shield" class="text-emerald-600 mr-2"></i>
+                            <h3 class="font-bold text-emerald-800">Fatores de Proteção (-)</h3>
+                        </div>
+                        <div class="p-6">
+                            <ul class="space-y-4">
+                                <li class="flex justify-between items-center pb-3 border-b border-slate-100">
+                                    <div><span class="font-semibold text-slate-800 block">Horas de Sono</span></div>
+                                    <span class="px-3 py-1 bg-emerald-100 text-emerald-700 font-mono text-sm rounded-full">r = -0.459</span>
+                                </li>
+                                <li class="flex justify-between items-center pb-3 border-b border-slate-100">
+                                    <div><span class="font-semibold text-slate-800 block">Suporte Social</span></div>
+                                    <span class="px-3 py-1 bg-emerald-100 text-emerald-700 font-mono text-sm rounded-full">r = -0.330</span>
+                                </li>
+                                <li class="flex justify-between items-center">
+                                    <div><span class="font-semibold text-slate-800 block">Atividade Física</span></div>
+                                    <span class="px-3 py-1 bg-teal-100 text-teal-700 font-mono text-sm rounded-full">r = -0.124</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button onclick="navigate('fuzzy')" class="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-semibold rounded-full text-white bg-blue-600 hover:bg-blue-700 shadow-lg hover:shadow-blue-500/30 transition duration-200">
+                    Entender as Funções de Pertinência <i data-lucide="arrow-right" class="ml-2 w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+        <section id="view-fuzzy" class="page-view max-w-7xl mx-auto p-6 md:p-12">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-slate-900 mb-3">Modelagem das Funções de Pertinência (MFs)</h2>
+            </div>
+
+            <h3 class="text-xl font-bold text-slate-800 mb-6 border-b border-slate-200 pb-2">Variáveis de Entrada (Inputs)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12" id="input-charts-container">
+                </div>
+
+            <h3 class="text-xl font-bold text-slate-800 mb-6 border-b border-slate-200 pb-2 mt-8">Variáveis de Saída (Outputs)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12" id="output-charts-container">
+                </div>
+
+            <div class="mt-12 text-center">
+                <button onclick="navigate('calc')" class="inline-flex items-center justify-center px-8 py-3 border border-transparent text-base font-semibold rounded-full text-white bg-blue-600 hover:bg-blue-700 shadow-lg">
+                    Acessar Simulador Fuzzy <i data-lucide="arrow-right" class="ml-2 w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+        <section id="view-calc" class="page-view max-w-7xl mx-auto p-6 md:p-12 pb-24">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-900 mb-3">Simulador de Inferência Fuzzy (Regras Exatas)</h2>
+                <p class="text-slate-600">Este motor executa 100% das regras (High, Medium, Low) do modelo Python em Javascript puro, utilizando recorte de Mamdani e defuzzificação por Centroide.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 min-h-[600px]">
+                    
+                    <div>
+                        <div class="flex items-center text-red-600 mb-6 border-b border-red-100 pb-3">
+                            <i data-lucide="trending-up" class="w-5 h-5 mr-2"></i>
+                            <h3 class="font-bold uppercase tracking-wider text-sm">Amplificadores de Risco</h3>
+                        </div>
+                        <div class="space-y-5">
+                            <div class="slider-group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-semibold text-slate-700">Estresse (0-10)</label>
+                                    <input type="number" id="num_stress" min="0" max="10" step="0.01" value="5.00" class="w-16 text-right text-sm font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <input type="range" id="inp_stress" min="0" max="10" step="0.01" value="5.00" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="slider-group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-semibold text-slate-700">Ansiedade (0-10)</label>
+                                    <input type="number" id="num_anx" min="0" max="10" step="0.01" value="5.00" class="w-16 text-right text-sm font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <input type="range" id="inp_anx" min="0" max="10" step="0.01" value="5.00" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="slider-group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-semibold text-slate-700">Depressão (0-10)</label>
+                                    <input type="number" id="num_dep" min="0" max="10" step="0.01" value="5.00" class="w-16 text-right text-sm font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <input type="range" id="inp_dep" min="0" max="10" step="0.01" value="5.00" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="slider-group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-semibold text-slate-700">Pressão Provas (0-10)</label>
+                                    <input type="number" id="num_exam" min="0" max="10" step="0.01" value="5.00" class="w-16 text-right text-sm font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <input type="range" id="inp_exam" min="0" max="10" step="0.01" value="5.00" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="slider-group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-semibold text-slate-700">Horas Estudo (0-10)</label>
+                                    <input type="number" id="num_study" min="0" max="10" step="0.01" value="5.00" class="w-16 text-right text-sm font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <input type="range" id="inp_study" min="0" max="10" step="0.01" value="5.00" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 min-h-[600px]">
+                    
+                    <div>
+                        <div class="flex items-center text-emerald-600 mb-6 border-b border-emerald-100 pb-3">
+                            <i data-lucide="shield" class="w-5 h-5 mr-2"></i>
+                            <h3 class="font-bold uppercase tracking-wider text-sm">Fatores Protetores</h3>
+                        </div>
+                        <div class="space-y-5">
+                            <div class="slider-group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-semibold text-slate-700">Horas de Sono (0-10)</label>
+                                    <input type="number" id="num_sleep" min="0" max="10" step="0.01" value="6.00" class="w-16 text-right text-sm font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <input type="range" id="inp_sleep" min="0" max="10" step="0.01" value="6.00" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="slider-group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-semibold text-slate-700">Suporte Social (0-10)</label>
+                                    <input type="number" id="num_social" min="0" max="10" step="0.01" value="5.00" class="w-16 text-right text-sm font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <input type="range" id="inp_social" min="0" max="10" step="0.01" value="5.00" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div class="slider-group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-sm font-semibold text-slate-700">Ativ. Física (0-10)</label>
+                                    <input type="number" id="num_phys" min="0" max="10" step="0.01" value="5.00" class="w-16 text-right text-sm font-mono font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                </div>
+                                <input type="range" id="inp_phys" min="0" max="10" step="0.01" value="5.00" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-6">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-xl p-5 border border-slate-200 text-center shadow-sm relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-red-50 to-transparent opacity-50"></div>
+                            <h4 class="text-xs uppercase text-slate-500 font-bold mb-1 relative z-10">Burnout Score</h4>
+                            <div id="res_burnout" class="text-4xl font-extrabold text-slate-800 relative z-10 transition-colors">0.0</div>
+                        </div>
+                        <div class="bg-white rounded-xl p-5 border border-slate-200 text-center shadow-sm relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-emerald-50 to-transparent opacity-50"></div>
+                            <h4 class="text-xs uppercase text-slate-500 font-bold mb-1 relative z-10">Mental Health Index</h4>
+                            <div id="res_mh" class="text-4xl font-extrabold text-slate-800 relative z-10 transition-colors">0.0</div>
+                        </div>
+                        <div class="bg-white rounded-xl p-5 border border-slate-200 text-center shadow-sm relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-purple-50 to-transparent opacity-50"></div>
+                            <h4 class="text-xs uppercase text-slate-500 font-bold mb-1 relative z-10">Dropout Risk</h4>
+                            <div id="res_dropout" class="text-4xl font-extrabold text-slate-800 relative z-10 transition-colors">0.0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex-1">
+                        <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-3">
+                            <h3 class="text-lg font-bold text-slate-800">Gráficos de Saída (Defuzzificação Mamdani)</h3>
+                            <span class="text-xs text-slate-400 font-mono">Linha preta = Crisp Value (Centroid)</span>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <div class="relative w-full h-48 bg-slate-50 rounded-lg p-2 border border-slate-100">
+                                <canvas id="sim_chart_burnout"></canvas>
+                            </div>
+                            
+                            <div class="relative w-full h-48 bg-slate-50 rounded-lg p-2 border border-slate-100">
+                                <canvas id="sim_chart_mh"></canvas>
+                            </div>
+
+                            <div class="relative w-full h-48 bg-slate-50 rounded-lg p-2 border border-slate-100">
+                                <canvas id="sim_chart_dropout"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-800 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 relative overflow-hidden">
+                        <div class="absolute -right-20 -top-20 w-48 h-48 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+                        <div class="z-10 text-center md:text-left">
+                            <h3 class="text-slate-400 font-bold uppercase tracking-widest text-xs mb-1">Fusão de Inferência (Burnout)</h3>
+                            <p class="text-sm text-slate-300 max-w-md">Avaliação baseada nos limites de risco calibrados do sistema fuzzy.</p>
+                        </div>
+                        <div id="final_fusion_badge" class="z-10 px-6 py-3 rounded-xl font-bold text-lg uppercase tracking-wider border-2 text-center w-full md:w-auto shadow-lg transition-all duration-300">
+                            Calculando...
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="{% static 'dashboard/js/main.js' %}"></script>
+
+</body>
+</html>
